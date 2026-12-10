@@ -34,7 +34,8 @@
     },
     "SourceSystemInstance": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "maxLength": 50
     },
     "EntityId": {
       "type": "string",
@@ -60,8 +61,7 @@
       "const": "1.0"
     },
     "CorrelationId": {
-      "type": "string",
-      "minLength": 1
+      "type": "string"
     },
     "CausationId": {
       "type": "string",
