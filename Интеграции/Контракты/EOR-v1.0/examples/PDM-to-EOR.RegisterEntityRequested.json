@@ -1,0 +1,22 @@
+{
+  "MessageId": "11111111-1111-4111-8111-111111111111",
+  "CreatedAtUtc": "2026-12-10T16:30:00Z",
+  "EventTimestampUtc": "2026-12-10T16:30:00Z",
+  "SourceSystemInstance": "PDM_TEST",
+  "SourceObjectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "EntityType": "Nomenclature",
+  "EventType": "RegisterEntityRequested",
+  "EntityVersion": 1,
+  "SchemaVersion": "1.0",
+  "CorrelationId": "pdm-create-000001",
+  "CausationId": "pdm-create-000001",
+  "Payload": {
+    "SourceObjectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "EntityType": "Nomenclature",
+    "EntityVersion": 1,
+    "InitialSnapshot": {
+      "Наименование": "Тестовая деталь",
+      "Артикул": "TEST-001"
+    }
+  }
+}
