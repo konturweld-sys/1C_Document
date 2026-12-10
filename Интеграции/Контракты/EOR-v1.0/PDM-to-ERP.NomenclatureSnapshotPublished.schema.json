@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/konturweld-sys/1C_Document/blob/main/Интеграции/Контракты/EOR-v1.0/PDM-to-ERP.NomenclatureSnapshotPublished.schema.json",
+  "title": "PDM to ERP NomenclatureSnapshotPublished",
+  "description": "Стандартная JSON Schema не выражает равенство Payload.UUID и SourceObjectId, а также связь EntityVersion с конкретной записью EOR. Отправитель обязан обеспечивать эти межполевые инварианты.",
+  "type": "object",
+  "required": [
+    "MessageId",
+    "CreatedAtUtc",
+    "EventTimestampUtc",
+    "SourceSystemInstance",
+    "EntityId",
+    "SourceObjectId",
+    "EntityType",
+    "EventType",
+    "EntityVersion",
+    "SchemaVersion",
+    "CorrelationId",
+    "CausationId",
+    "Payload"
+  ],
+  "properties": {
+    "MessageId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+    },
+    "CreatedAtUtc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Входящие EOR обработчики проверяют только непустую строку; для исходящего контракта рекомендуется UTC ISO 8601 с Z."
+    },
+    "EventTimestampUtc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Входящие EOR обработчики проверяют только непустую строку; для исходящего контракта рекомендуется UTC ISO 8601 с Z."
+    },
+    "SourceSystemInstance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "EntityId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}",
+      "description": "Корпоративный идентификатор, ранее назначенный EOR и возвращённый PDM."
+    },
+    "SourceObjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "EntityType": {
+      "const": "Nomenclature"
+    },
+    "EventType": {
+      "const": "ItemSnapshotPublished"
+    },
+    "EntityVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "SchemaVersion": {
+      "const": "1.0"
+    },
+    "CorrelationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "CausationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Payload": {
+      "type": "object",
+      "required": [
+        "ТипСообщения",
+        "UUID",
+        "Наименование",
+        "Артикул",
+        "ЭтоГруппа",
+        "Родитель_UUID",
+        "ПутьРодителей"
+      ],
+      "properties": {
+        "ТипСообщения": {
+          "const": "nomenclature.upsert"
+        },
+        "UUID": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150,
+          "description": "Локальный UUID объекта PDM; должен соответствовать SourceObjectId Envelope."
+        },
+        "Наименование": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "Артикул": {
+          "type": "string"
+        },
+        "ЭтоГруппа": {
+          "type": "boolean"
+        },
+        "Родитель_UUID": {
+          "type": "string"
+        },
+        "ПутьРодителей": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "UUID",
+              "Наименование",
+              "ЭтоГруппа",
+              "Родитель_UUID"
+            ],
+            "properties": {
+              "UUID": {
+                "type": "string"
+              },
+              "Наименование": {
+                "type": "string"
+              },
+              "ЭтоГруппа": {
+                "const": true
+              },
+              "Родитель_UUID": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ЕдиницаИзмерения": {
+          "type": "object",
+          "required": [
+            "Код",
+            "Наименование"
+          ],
+          "properties": {
+            "Код": {
+              "type": "string"
+            },
+            "Наименование": {
+              "type": "string"
+            }
+          }
+        },
+        "ТипНоменклатуры": {
+          "type": "string"
+        },
+        "ВидНоменклатуры": {
+          "type": "string"
+        },
+        "ВидНоменклатуры_UUID": {
+          "type": "string"
+        },
+        "ИспользованиеХарактеристик": {
+          "type": "string"
+        },
+        "ВладелецХарактеристик": {
+          "type": "string"
+        },
+        "Характеристики": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "UUID",
+              "Наименование",
+              "ЭтоОбщаяХарактеристика"
+            ],
+            "properties": {
+              "UUID": {
+                "type": "string"
+              },
+              "Наименование": {
+                "type": "string"
+              },
+              "ЭтоОбщаяХарактеристика": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "Спецификация": {
+          "type": "object",
+          "required": [
+            "Наименование",
+            "Состав"
+          ],
+          "properties": {
+            "Наименование": {
+              "type": "string"
+            },
+            "Состав": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ЭтоГруппа": {
+                "const": false
+              }
+            },
+            "required": [
+              "ЭтоГруппа"
+            ]
+          },
+          "then": {
+            "required": [
+              "ЕдиницаИзмерения",
+              "ТипНоменклатуры",
+              "ВидНоменклатуры",
+              "ВидНоменклатуры_UUID",
+              "ИспользованиеХарактеристик",
+              "ВладелецХарактеристик",
+              "Характеристики",
+              "Спецификация"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
