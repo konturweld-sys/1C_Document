@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/konturweld-sys/1C_Document/blob/main/Интеграции/Контракты/EOR-v1.0/PDM-to-EOR.RegisterEntityRequested.schema.json",
+  "title": "PDM to EOR RegisterEntityRequested",
+  "type": "object",
+  "required": [
+    "MessageId",
+    "CreatedAtUtc",
+    "EventTimestampUtc",
+    "SourceSystemInstance",
+    "SourceObjectId",
+    "EntityType",
+    "EventType",
+    "EntityVersion",
+    "SchemaVersion",
+    "CorrelationId",
+    "CausationId",
+    "Payload"
+  ],
+  "properties": {
+    "MessageId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+    },
+    "CreatedAtUtc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Код EOR проверяет только непустую строку; ISO 8601 не валидируется."
+    },
+    "EventTimestampUtc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Код EOR проверяет только непустую строку; ISO 8601 не валидируется."
+    },
+    "SourceSystemInstance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "SourceObjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "EntityType": {
+      "const": "Nomenclature"
+    },
+    "EventType": {
+      "const": "RegisterEntityRequested"
+    },
+    "EntityVersion": {
+      "type": "number",
+      "minimum": 1,
+      "const": 1
+    },
+    "SchemaVersion": {
+      "const": "1.0"
+    },
+    "CorrelationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "CausationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Payload": {
+      "type": "object",
+      "required": [
+        "SourceObjectId",
+        "EntityType",
+        "EntityVersion",
+        "InitialSnapshot"
+      ],
+      "properties": {
+        "SourceObjectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "EntityType": {
+          "const": "Nomenclature"
+        },
+        "EntityVersion": {
+          "type": "number",
+          "const": 1
+        },
+        "InitialSnapshot": {
+          "type": "object",
+          "required": [
+            "Наименование"
+          ],
+          "properties": {
+            "Наименование": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          }
+        }
+      }
+    }
+  }
+}
