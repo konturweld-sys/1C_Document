@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/konturweld-sys/1C_Document/blob/main/Интеграции/Контракты/EOR-v1.0/ERP-to-EOR.ERPSourceObjectRegistrationRequested.schema.json",
+  "title": "ERP to EOR ERPSourceObjectRegistrationRequested",
+  "type": "object",
+  "required": [
+    "MessageId",
+    "CreatedAtUtc",
+    "EventTimestampUtc",
+    "SourceSystemInstance",
+    "SourceObjectId",
+    "EntityType",
+    "EventType",
+    "EntityVersion",
+    "SchemaVersion",
+    "CorrelationId",
+    "CausationId",
+    "Payload"
+  ],
+  "properties": {
+    "MessageId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+    },
+    "CreatedAtUtc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "EventTimestampUtc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "SourceSystemInstance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "SourceObjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "EntityType": {
+      "const": "Nomenclature"
+    },
+    "EventType": {
+      "const": "ERPSourceObjectRegistrationRequested"
+    },
+    "EntityVersion": {
+      "type": "number",
+      "minimum": 1
+    },
+    "SchemaVersion": {
+      "const": "1.0"
+    },
+    "CorrelationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "CausationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Payload": {
+      "type": "object",
+      "required": [
+        "EntityId",
+        "ERPSourceObjectId",
+        "ERPSourceObjectType",
+        "EntityVersion",
+        "InitialSnapshot"
+      ],
+      "properties": {
+        "EntityId": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36,
+          "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        },
+        "ERPSourceObjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "ERPSourceObjectType": {
+          "const": "Nomenclature"
+        },
+        "EntityVersion": {
+          "type": "number",
+          "minimum": 1
+        },
+        "InitialSnapshot": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
