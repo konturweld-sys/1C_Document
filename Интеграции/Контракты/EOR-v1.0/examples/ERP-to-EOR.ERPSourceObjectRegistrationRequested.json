@@ -1,0 +1,23 @@
+{
+  "MessageId": "22222222-2222-4222-8222-222222222222",
+  "CreatedAtUtc": "2026-12-10T17:00:00Z",
+  "EventTimestampUtc": "2026-12-10T17:00:00Z",
+  "SourceSystemInstance": "ERP_TEST",
+  "SourceObjectId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "EntityType": "Nomenclature",
+  "EventType": "ERPSourceObjectRegistrationRequested",
+  "EntityVersion": 1,
+  "SchemaVersion": "1.0",
+  "CorrelationId": "erp-link-000001",
+  "CausationId": "pdm-snapshot-000001",
+  "Payload": {
+    "EntityId": "33333333-3333-4333-8333-333333333333",
+    "ERPSourceObjectId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "ERPSourceObjectType": "Nomenclature",
+    "EntityVersion": 1,
+    "InitialSnapshot": {
+      "Наименование": "Тестовая деталь",
+      "Артикул": "TEST-001"
+    }
+  }
+}
