@@ -79,7 +79,8 @@
       "properties": {
         "SourceObjectId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 150
         },
         "EntityType": {
           "const": "Nomenclature"
