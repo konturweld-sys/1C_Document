@@ -1,0 +1,37 @@
+{
+  "MessageId": "66666666-6666-4666-8666-666666666666",
+  "CreatedAtUtc": "2026-12-10T18:00:00Z",
+  "EventTimestampUtc": "2026-12-10T18:00:00Z",
+  "SourceSystemInstance": "PDM_TEST",
+  "EntityId": "33333333-3333-4333-8333-333333333333",
+  "SourceObjectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "EntityType": "Nomenclature",
+  "EventType": "ItemSnapshotPublished",
+  "EntityVersion": 1,
+  "SchemaVersion": "1.0",
+  "CorrelationId": "pdm-snapshot-000001",
+  "CausationId": "44444444-4444-4444-8444-444444444444",
+  "Payload": {
+    "ТипСообщения": "nomenclature.upsert",
+    "UUID": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "Наименование": "Тестовая деталь",
+    "Артикул": "TEST-001",
+    "ЭтоГруппа": false,
+    "Родитель_UUID": "",
+    "ПутьРодителей": [],
+    "ЕдиницаИзмерения": {
+      "Код": "796",
+      "Наименование": "шт"
+    },
+    "ТипНоменклатуры": "Товар",
+    "ВидНоменклатуры": "Детали",
+    "ВидНоменклатуры_UUID": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "ИспользованиеХарактеристик": "НеИспользовать",
+    "ВладелецХарактеристик": "",
+    "Характеристики": [],
+    "Спецификация": {
+      "Наименование": "Спецификация из PDM TEST-001",
+      "Состав": []
+    }
+  }
+}
