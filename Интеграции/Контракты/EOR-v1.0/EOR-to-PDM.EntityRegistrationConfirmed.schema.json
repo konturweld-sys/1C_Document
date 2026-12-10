@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EOR to PDM EntityRegistrationConfirmed",
+  "type": "object",
+  "required": [
+    "MessageId",
+    "CreatedAtUtc",
+    "EventTimestampUtc",
+    "SourceSystemInstance",
+    "EntityId",
+    "SourceObjectId",
+    "EntityType",
+    "EventType",
+    "EntityVersion",
+    "SchemaVersion",
+    "CorrelationId",
+    "CausationId",
+    "Payload"
+  ],
+  "properties": {
+    "MessageId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+    },
+    "CreatedAtUtc": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$"
+    },
+    "EventTimestampUtc": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$"
+    },
+    "SourceSystemInstance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "EntityId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+    },
+    "SourceObjectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "EntityType": {
+      "const": "Nomenclature"
+    },
+    "EventType": {
+      "const": "EntityRegistrationConfirmed"
+    },
+    "EntityVersion": {
+      "type": "number",
+      "minimum": 1
+    },
+    "SchemaVersion": {
+      "const": "1.0"
+    },
+    "CorrelationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "CausationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Payload": {
+      "type": "object",
+      "required": [
+        "RequestMessageId",
+        "CausationId",
+        "SourceSystemInstance",
+        "SourceObjectId",
+        "EntityType",
+        "EntityVersion"
+      ],
+      "properties": {
+        "RequestMessageId": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "CausationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "SourceSystemInstance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "SourceObjectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "EntityType": {
+          "const": "Nomenclature"
+        },
+        "EntityVersion": {
+          "type": "number",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
