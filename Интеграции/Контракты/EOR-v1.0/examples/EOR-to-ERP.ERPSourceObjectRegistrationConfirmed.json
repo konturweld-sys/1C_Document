@@ -1,0 +1,24 @@
+{
+  "MessageId": "55555555-5555-4555-8555-555555555555",
+  "CreatedAtUtc": "2026-12-10T17:00:01Z",
+  "EventTimestampUtc": "2026-12-10T17:00:01Z",
+  "SourceSystemInstance": "EOR_TEST",
+  "EntityId": "33333333-3333-4333-8333-333333333333",
+  "SourceObjectId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "EntityType": "Nomenclature",
+  "EventType": "ERPSourceObjectRegistrationConfirmed",
+  "EntityVersion": 1,
+  "SchemaVersion": "1.0",
+  "CorrelationId": "erp-link-000001",
+  "CausationId": "22222222-2222-4222-8222-222222222222",
+  "Payload": {
+    "RequestMessageId": "22222222-2222-4222-8222-222222222222",
+    "CausationId": "22222222-2222-4222-8222-222222222222",
+    "EntityId": "33333333-3333-4333-8333-333333333333",
+    "SourceSystemInstance": "ERP_TEST",
+    "ERPSourceObjectId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "EntityType": "Nomenclature",
+    "EntityVersion": 1,
+    "Linked": true
+  }
+}
