@@ -30,7 +30,8 @@
 | `ERP-to-EOR.ERPSourceObjectRegistrationRequested.schema.json` | Обратная привязка локального объекта ERP к существующему EntityId |
 | `EOR-to-PDM.EntityRegistrationConfirmed.schema.json` | Подтверждение регистрации для PDM |
 | `EOR-to-ERP.ERPSourceObjectRegistrationConfirmed.schema.json` | Подтверждение привязки ERP |
-| `examples/` | Примеры четырёх направлений |
+| `PDM-to-ERP.NomenclatureSnapshotPublished.schema.json` | Полный снимок номенклатуры PDM → ERP после получения EntityId |
+| `examples/` | Примеры пяти типов сообщений |
 
 ## 4. Существенные фактические правила валидации
 
@@ -109,7 +110,17 @@ Outbox формирует верхнеуровневые поля:
 
 Верхнеуровневый `EntityId` присутствует в исходящем Envelope EOR. Он берётся из корпоративной сущности. Для исходящего `SourceObjectId` код сначала использует `EntityId`, затем заменяет его значением `Payload.SourceObjectId`, если такое свойство есть.
 
-## 5. Ограничения этого слепка
+## 5. PDM → ERP: NomenclatureSnapshotPublished
+
+Пятая схема фиксирует верхнеуровневый Envelope EOR и Payload, сформированный текущей функцией `ПДМ_СформироватьПакетНоменклатуры` в `1C_PDM_Enhanced/main`.
+
+- Верхний `EventType` — `ItemSnapshotPublished`; внутренний `Payload.ТипСообщения` сохраняет значение `nomenclature.upsert`.
+- Верхний `EntityId` должен быть получен PDM из подтверждения EOR до публикации снимка.
+- `Payload.UUID` — локальный UUID PDM; он должен совпадать с `SourceObjectId` Envelope.
+- Для группы передаются базовые поля и иерархия; для элемента дополнительно передаются единица измерения, тип/вид номенклатуры, настройки характеристик, массив характеристик и структура спецификации.
+- Поля снимка соответствуют текущему сериализатору PDM. Это описание структуры сообщения, а не изменение кода PDM или ERP.
+
+## 6. Ограничения этого слепка
 
 1. JSON Schema описывает проверяемые кодом ограничения и структуру подтверждённых событий. Она не делает более строгими правила, которых нет в коде.
 2. Равенство вложенных и верхнеуровневых `SourceObjectId` и `EntityVersion` проверяется BSL-кодом; стандартная JSON Schema не выражает эти межполевые сравнения.
@@ -118,7 +129,7 @@ Outbox формирует верхнеуровневые поля:
 5. Семантика дат на входе не нормализуется и не валидируется.
 6. Доступность экземпляра, право источника на сущность и существование EntityId — дополнительные проверки БД, которые JSON Schema выразить не может.
 
-## 6. Исходники EOR
+## 7. Исходники EOR
 
 - [EOR_RabbitMQInbox](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_RabbitMQInbox/Ext/Module.bsl)
 - [EOR_RabbitMQERPInbox](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_RabbitMQERPInbox/Ext/Module.bsl)
