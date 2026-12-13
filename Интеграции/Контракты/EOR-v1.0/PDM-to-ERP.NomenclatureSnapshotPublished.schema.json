@@ -106,7 +106,7 @@
           "type": "string"
         },
         "ЭтоГруппа": {
-          "type": "boolean"
+          "const": false
         },
         "Родитель_UUID": {
           "type": "string"
