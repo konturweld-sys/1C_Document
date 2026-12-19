@@ -1,7 +1,7 @@
 # Установка SOLIDWORKS Electrical 2024 SP02 на существующий Microsoft SQL Server
 
 **Статус:** проверено на рабочей установке  
-**Дата проверки:** 18.12.2026  
+**Дата проверки:** 19.12.2026  
 **Версия продукта:** SOLIDWORKS Electrical 2024 SP02 (32.20.0115)  
 **SQL Server:** Microsoft SQL Server 2022 Enterprise, default instance  
 **ОС сервера:** Windows Server 2025
@@ -317,7 +317,102 @@ ORDER BY name;
 - Не ослаблять SMB, NTLM или доменные политики безопасности ради обхода ошибки аутентификации. Сначала исправлять учётные данные и контекст входа.
 - Считать проверку `Test-Path` к реальному файлу в общей папке обязательным промежуточным тестом до повторного запуска клиента.
 
-## 11. Что не следует делать
+
+## 11. Порядок автоматического запуска служб SQL Server и SOLIDWORKS Electrical
+
+После завершения установки и проверки работоспособности сервера была отдельно настроена последовательность автоматического запуска служб Windows. Цель — не допускать запуска Collaborative Server SOLIDWORKS Electrical раньше службы экземпляра SQL Server.
+
+### 11.1. Подтверждённая конфигурация
+
+Сервер: `WIN-81AAHS47DUO` (Windows Server 2025). Используется default instance SQL Server 2022 Enterprise — служба `MSSQLSERVER`.
+
+| Служба | Тип запуска | Зависимости | Назначение |
+|---|---|---|---|
+| `MSSQLSERVER` | Automatic, без отложенного запуска | `KEYISO` (системная зависимость) | Экземпляр SQL Server |
+| `SQLSERVERAGENT` | Automatic, отложенный запуск | `MSSQLSERVER` | Агент заданий SQL Server |
+| `ewserver` | Automatic | `MSSQLSERVER` | Совместный сервер SOLIDWORKS Electrical |
+
+Для `ewserver` зависимость от `MSSQLSERVER` была добавлена вручную. Зависимость `SQLSERVERAGENT` от `MSSQLSERVER` уже существовала и не изменялась. SQL Server Agent и `ewserver` являются независимыми службами-потребителями SQL Server: зависимости друг от друга у них нет.
+
+### 11.2. Команды настройки
+
+PowerShell или CMD необходимо запустить от имени администратора.
+
+Перевести SQL Server на обычный автоматический запуск без задержки:
+
+```powershell
+sc.exe config MSSQLSERVER start= auto
+```
+
+Добавить зависимость Collaborative Server от SQL Server:
+
+```powershell
+sc.exe config ewserver depend= MSSQLSERVER
+```
+
+Обе команды должны завершиться сообщением:
+
+```text
+[SC] ChangeServiceConfig SUCCESS
+```
+
+Проверить фактическую конфигурацию:
+
+```powershell
+sc.exe qc MSSQLSERVER
+sc.exe qc ewserver
+sc.exe qc SQLSERVERAGENT
+```
+
+В выводе для `MSSQLSERVER` ожидается `AUTO_START` без признака `DELAYED`; для `ewserver` в поле зависимостей должно присутствовать `MSSQLSERVER`. У `SQLSERVERAGENT` должна оставаться зависимость от `MSSQLSERVER`.
+
+### 11.3. Проверка после перезагрузки
+
+После изменения конфигурации сервер был перезагружен. Проверка выполнялась следующими командами:
+
+```powershell
+Get-Service MSSQLSERVER,SQLSERVERAGENT,ewserver |
+    Format-Table Name, Status, StartType -AutoSize
+```
+
+Фактический результат после перезагрузки:
+
+| Служба | Состояние | Тип запуска |
+|---|---|---|
+| `MSSQLSERVER` | Running | Automatic |
+| `SQLSERVERAGENT` | Running | Automatic |
+| `ewserver` | Running | Automatic |
+
+Затем была выполнена проверка состояния пяти баз:
+
+```powershell
+Invoke-Sqlcmd -ServerInstance "localhost" -Query "
+SELECT name, state_desc
+FROM sys.databases
+WHERE name IN (
+    'tew_app_data',
+    'tew_app_macro',
+    'tew_app_project',
+    'tew_catalog',
+    'tew_classification'
+)
+ORDER BY name;
+"
+```
+
+Фактический результат: все пять баз — `ONLINE`:
+
+- `tew_app_data`
+- `tew_app_macro`
+- `tew_app_project`
+- `tew_catalog`
+- `tew_classification`
+
+Таким образом, на проверенном сервере после перезагрузки автоматически запустились SQL Server, SQL Server Agent и Collaborative Server SOLIDWORKS Electrical; все пять баз данных находились в состоянии `ONLINE`.
+
+**Граница гарантии:** зависимость службы Windows задаёт порядок запуска служб, но сама по себе не является проверкой готовности каждой базы данных приложения. Поэтому успешный тест включал отдельный запрос к `sys.databases` после перезагрузки. При переносе конфигурации на другой сервер такую проверку следует повторить.
+
+## 12. Что не следует делать
 
 - Не устанавливать SQL Server Express, если целевой SQL Server уже существует и поддерживается используемым выпуском Electrical.
 - Не создавать пустые базы с именами Electrical вручную.
@@ -327,7 +422,7 @@ ORDER BY name;
 - Не публиковать пароли SQL, учётные данные, ключи или полные строки подключения в логах и Git.
 - Не считать успешный запуск клиента достаточной проверкой: обязательно создать тестовый проект, перезапустить клиент и проверить сохранность проекта.
 
-## 12. Журнал подтверждения
+## 13. Журнал подтверждения
 
 Для описанной установки подтверждены следующие результаты:
 
@@ -339,5 +434,7 @@ ORDER BY name;
 - [x] Проект `TEST_SQL_2024` создан по шаблону IEC.
 - [x] Проект сохранился после перезапуска клиента.
 - [x] Пользователь подтвердил работу с электрической схемой.
+- [x] Настроен автоматический запуск `ewserver` после `MSSQLSERVER`.
+- [x] После перезагрузки сервера проверены состояния служб и подтверждено состояние `ONLINE` всех пяти баз Electrical.
 
 **Ограничения применимости:** перед использованием этого руководства с другой версией Electrical, другим MSI, другим SQL Server или доменной политикой безопасности необходимо сверить MSI-свойства, требования производителя и локальные политики. Неизвестные параметры не следует переносить механически.
