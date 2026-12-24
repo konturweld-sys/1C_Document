@@ -70,9 +70,9 @@
 | EOR → PDM | `eor_to_pdm_events` | Подтверждение первичной регистрации и возврат `EntityId` |
 | PDM → ERP | `pdm_to_erp_events` | Полные снимки номенклатуры и последующие события мастер-данных PDM для ERP |
 | ERP → EOR | `erp_to_eor_events` | Регистрация локального `ERPSourceObjectId` как источника уже зарегистрированной сущности |
-| EOR → ERP | `eor_to_erp_events` | Подтверждение регистрации связи `ERPObjectId` ↔ `EntityId` |
+| EOR → ERP | `eor_to_erp_events` | Подтверждение регистрации связи `ERPSourceObjectId` ↔ `EntityId` |
 
-**EOR не становится транспортным посредником для полного снимка PDM → ERP.** Регистрация корпоративной идентичности выполняется через PDM → EOR и EOR → PDM. После создания локального объекта ERP самостоятельно регистрирует свой ERPObjectId в EOR; EOR подтверждает связь отдельным событием. Полный снимок при этом передаётся напрямую PDM → ERP.
+**EOR не становится транспортным посредником для полного снимка PDM → ERP.** Регистрация корпоративной идентичности выполняется через PDM → EOR и EOR → PDM. После создания локального объекта ERP самостоятельно регистрирует свой ERPSourceObjectId в EOR; EOR подтверждает связь отдельным событием. Полный снимок при этом передаётся напрямую PDM → ERP.
 
 Очередь `pdm_to_erp_nomenclature` исключена из целевой архитектуры. Её нельзя сохранять как параллельный или резервный маршрут. Старый routing key `nomenclature_key` и старый формат `nomenclature.upsert` не используются новым Outbox Dispatcher. Новая публикация должна использовать единый версионируемый конверт и новые bindings, согласованные для пяти направлений.
 
@@ -165,9 +165,8 @@ sequenceDiagram
 | PDM → EOR | `RegisterEntityRequested` | Первичная регистрация исходной идентичности и версии PDM |
 | EOR → PDM | `EntityRegistrationConfirmed` | Возврат созданного или ранее зарегистрированного EntityId |
 | PDM → ERP | `ItemSnapshotPublished` | Передача полного снимка после подтверждения EOR |
-| ERP → EOR | `ERPSourceObjectRegistrationRequested` | Регистрация ERPObjectId для уже существующего EntityId |
-| EOR → ERP | `ERPSourceObjectRegistrationConfirmed` | Подтверждение регистрации ERPObjectId |
-| 
+| ERP → EOR | `ERPSourceObjectRegistrationRequested` | Регистрация ERPSourceObjectId для уже существующего EntityId |
+| EOR → ERP | `ERPSourceObjectRegistrationConfirmed` | Подтверждение регистрации ERPSourceObjectId |
 Общий конверт версионируется и содержит поля:
 
 - `MessageId` — UUID сообщения; неизменен при повторной доставке;
@@ -180,10 +179,10 @@ sequenceDiagram
 - `EntityVersion` — версия мастер-системы PDM;
 - `SchemaVersion` — строка версии схемы, начиная с `1.0`;
 - `CorrelationId` и `CausationId` — сквозная корреляция и причинное сообщение;
-- `PayloadHash` — SHA-256 канонического Payload, обязателен для полного снимка;
+- Локальные хеши используются для контроля целостности сообщения и состояния снимка; отдельное поле `PayloadHash` не является обязательным общим полем Envelope;
 - `Payload` — данные конкретного события.
 
-Для `ERPSourceObjectRegistrationRequested` в Payload передаются как минимум `EntityId`, `ERPObjectId`, `EntityType` и `SourceSystemInstance` ERP. Для `ERPSourceObjectRegistrationConfirmed` и `ERPSourceObjectLinked` возвращаются те же идентификаторы и ссылка на исходный MessageId запроса.
+Для `ERPSourceObjectRegistrationRequested` в Payload передаются `EntityId`, `ERPSourceObjectId`, `ERPSourceObjectType`, `EntityVersion` и `InitialSnapshot`. Подтверждение `ERPSourceObjectRegistrationConfirmed` возвращает `EntityId`, `ERPSourceObjectId`, `EntityType`, `EntityVersion`, `RequestMessageId`, `CausationId` и `Linked=true`.
 
 Код типа сущности и код экземпляра должны разрешаться в активные записи справочников EOR. Перед активацией обмена должны быть проверены реальные значения этих кодов в EOR; подстановка выдуманных GUID или создание новых типов автоматически запрещены.
 
@@ -362,7 +361,7 @@ EOR ищет существующую связь по идентичности �
 
 ## 12. Оставшиеся технические задачи и Gate 3
 
-1. Зафиксировать схемы сообщений пяти направлений: регистрация PDM в EOR; подтверждение EOR → PDM; полный снимок PDM → ERP; регистрация ERPObjectId в EOR; подтверждения EOR → ERP и EOR → PDM.
+1. Для Gate 3 определить дополнительные события изменения и жизненного цикла; пять направлений Gate 2 уже реализованы.
 2. Утвердить каноникализацию JSON и единый алгоритм SHA-256.
 3. Определить ключи идемпотентности и уникальные ограничения Inbox, Outbox, Entity и SourceObject.
 4. Определить локальные транзакционные границы каждой системы.
