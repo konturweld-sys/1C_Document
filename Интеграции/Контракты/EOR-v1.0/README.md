@@ -2,9 +2,11 @@
 
 **Статус:** слепок фактических правил текущего кода `1C_EOR/main`, не проект будущего поведения.  
 **Версия схемы:** `1.0`.  
-**Источник аудита:** `1C_EOR/main`, проверка 2026-12-10.
+**Источник аудита:** `1C_PDM_Enhanced/main`, `1C_EOR/main`, `1C_ERP_Enhanced/main`, проверка 2026-12-24.
 
 ## 1. Назначение
+
+Контракт отражает реализованный Gate 2. Точные имена EventType сверены с BSL-кодом всех трёх систем. Для PDM → ERP фактическое значение — `ItemSnapshotPublished`; имя файла схемы `PDM-to-ERP.NomenclatureSnapshotPublished.schema.json` сохранено как историческое имя артефакта.
 
 Этот каталог фиксирует JSON-конверты, которые фактически принимают два входящих обработчика EOR, и конверты, которые формирует EOR Outbox для PDM и ERP.
 
@@ -30,7 +32,7 @@
 | `ERP-to-EOR.ERPSourceObjectRegistrationRequested.schema.json` | Обратная привязка локального объекта ERP к существующему EntityId |
 | `EOR-to-PDM.EntityRegistrationConfirmed.schema.json` | Подтверждение регистрации для PDM |
 | `EOR-to-ERP.ERPSourceObjectRegistrationConfirmed.schema.json` | Подтверждение привязки ERP |
-| `PDM-to-ERP.NomenclatureSnapshotPublished.schema.json` | Полный снимок номенклатуры PDM → ERP после получения EntityId |
+| `PDM-to-ERP.NomenclatureSnapshotPublished.schema.json` | Полный снимок номенклатуры PDM → ERP после получения EntityId; фактический EventType — `ItemSnapshotPublished` |
 | `examples/` | Примеры пяти типов сообщений |
 
 ## 4. Существенные фактические правила валидации
@@ -122,7 +124,9 @@ Outbox формирует верхнеуровневые поля:
 - Для элемента обязательны единица измерения, тип/вид номенклатуры, настройки характеристик и массив характеристик. Пустая спецификация в Gate 2 не передаётся.
 - До первичной регистрации PDM проверяет наименование (1–150 символов), вид номенклатуры и базовую единицу измерения; перед сериализацией снимка проверка выполняется повторно.
 
-## 6. Ограничения этого слепка
+## 6. Хеши и ограничения этого слепка
+
+`PayloadHash` не является обязательным общим полем всех Envelope. В текущей реализации есть разные локальные значения: PDM `EnvelopeHash` (хеш сериализованного Envelope), PDM `LastPayloadHash` (хеш значимых данных снимка), ERP хеш принятого сообщения в Inbox и отдельный хеш снимка для контроля версии. Эти значения нельзя считать взаимозаменяемыми.
 
 1. JSON Schema описывает проверяемые кодом ограничения и структуру подтверждённых событий. Она не делает более строгими правила, которых нет в коде.
 2. Равенство вложенных и верхнеуровневых `SourceObjectId` и `EntityVersion` проверяется BSL-кодом; стандартная JSON Schema не выражает эти межполевые сравнения.
@@ -131,7 +135,15 @@ Outbox формирует верхнеуровневые поля:
 5. Семантика дат на входе не нормализуется и не валидируется.
 6. Доступность экземпляра, право источника на сущность и существование EntityId — дополнительные проверки БД, которые JSON Schema выразить не может.
 
-## 7. Исходники EOR
+## 7. Исходники
+
+- [PDM Outbox/Consumer](https://github.com/konturweld-sys/1C_PDM_Enhanced/blob/main/CommonModules/ПДМ_ИнтеграцияRabbitMQ/Ext/Module.bsl)
+- [ERP Consumer/Outbox/подтверждения](https://github.com/konturweld-sys/1C_ERP_Enhanced/blob/main/CommonModules/ЕРП_ПриемИнтеграции/Ext/Module.bsl)
+- [EOR PDM Inbox](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_RabbitMQInbox/Ext/Module.bsl)
+- [EOR ERP Inbox](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_RabbitMQERPInbox/Ext/Module.bsl)
+- [EOR RabbitMQ Outbox delivery](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_ДоставкаOutbox/Ext/Module.bsl)
+
+### Источники исходной версии контракта
 
 - [EOR_RabbitMQInbox](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_RabbitMQInbox/Ext/Module.bsl)
 - [EOR_RabbitMQERPInbox](https://github.com/konturweld-sys/1C_EOR/blob/main/CommonModules/EOR_RabbitMQERPInbox/Ext/Module.bsl)
