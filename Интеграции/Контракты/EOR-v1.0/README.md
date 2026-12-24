@@ -112,7 +112,7 @@ Outbox формирует верхнеуровневые поля:
 
 Верхнеуровневый `EntityId` присутствует в исходящем Envelope EOR. Он берётся из корпоративной сущности. Для исходящего `SourceObjectId` код сначала использует `EntityId`, затем заменяет его значением `Payload.SourceObjectId`, если такое свойство есть.
 
-## 5. PDM → ERP: NomenclatureSnapshotPublished
+## 5. PDM → ERP: ItemSnapshotPublished
 
 Пятая схема фиксирует верхнеуровневый Envelope EOR и Payload, сформированный текущей функцией `ПДМ_СформироватьПакетНоменклатуры` в `1C_PDM_Enhanced/main`.
 
