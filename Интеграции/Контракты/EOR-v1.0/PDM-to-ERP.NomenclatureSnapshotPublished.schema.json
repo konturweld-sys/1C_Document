@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/konturweld-sys/1C_Document/blob/main/Интеграции/Контракты/EOR-v1.0/PDM-to-ERP.NomenclatureSnapshotPublished.schema.json",
-  "title": "PDM to ERP NomenclatureSnapshotPublished",
-  "description": "Стандартная JSON Schema не выражает равенство Payload.UUID и SourceObjectId, а также связь EntityVersion с конкретной записью EOR. Отправитель обязан обеспечивать эти межполевые инварианты.",
+  "title": "PDM to ERP ItemSnapshotPublished",
+  "description": "Фактический EventType в BSL-коде — ItemSnapshotPublished. Имя файла сохранено для обратной совместимости ссылок. JSON Schema не выражает равенство Payload.UUID и SourceObjectId, а также связь EntityVersion с конкретной записью EOR; отправитель обязан обеспечивать эти инварианты.",
   "type": "object",
   "required": [
     "MessageId",
