@@ -13,9 +13,9 @@
 
 | Система | Репозиторий | Версия из Configuration.xml | HEAD main |
 |---|---|---:|---|
-| PDM Enhanced | [1C_PDM_Enhanced](https://github.com/konturweld-sys/1C_PDM_Enhanced) | 1.01.000 | `4dedba16e886` |
-| EOR | [1C_EOR](https://github.com/konturweld-sys/1C_EOR) | 1.01.000 | `635ed5838520` |
-| ERP Enhanced | [1C_ERP_Enhanced](https://github.com/konturweld-sys/1C_ERP_Enhanced) | 1.01.000 | `c05fcac4f6e0` |
+| PDM Enhanced | [1C_PDM_Enhanced](https://github.com/konturweld-sys/1C_PDM_Enhanced) | 1.01.000 | `ac9e8f7f3740` |
+| EOR | [1C_EOR](https://github.com/konturweld-sys/1C_EOR) | 1.01.000 | `fdc3f7f5af9f` |
+| ERP Enhanced | [1C_ERP_Enhanced](https://github.com/konturweld-sys/1C_ERP_Enhanced) | 1.01.000 | `e3d422097bd4` |
 
 Совместимость исходников: PDM — платформа 1С 8.3.12; EOR и ERP — 8.3.27. Значения версий конфигураций взяты из XML, а не из старых записей CHANGELOG.
 
