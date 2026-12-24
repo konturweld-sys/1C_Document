@@ -4,7 +4,7 @@
 **Версия:** 0.8.  
 **Дата актуализации:** 2026-12-24.
 
-> Документ фиксирует согласованные решения сквозного сценария. Он не подтверждает, что описанный механизм уже реализован в конфигурациях PDM, EOR или ERP. Изменения конфигураций, рабочих баз, RabbitMQ и производственных процессов этим документом не выполняются.
+> Документ описывает реализованный сквозной сценарий Gate 2. Фактические EventType, маршруты и транзакционные границы сверены с исходниками `main`; работоспособность интеграции подтверждена владельцем проекта. Настройки конкретных ИБ и RabbitMQ проверяются в runtime отдельно.
 
 ## 1. Назначение и границы
 
@@ -67,9 +67,9 @@
 | Направление | Целевая очередь | Назначение |
 |---|---|---|
 | PDM → EOR | `pdm_to_eor_events` | Запрос регистрации исходной идентичности и события PDM, адресованные EOR |
-| EOR → PDM | `eor_to_pdm_events` | Подтверждение `EntityId`, уведомление о регистрации ERP-идентификатора и события EOR, адресованные PDM |
+| EOR → PDM | `eor_to_pdm_events` | Подтверждение первичной регистрации и возврат `EntityId` |
 | PDM → ERP | `pdm_to_erp_events` | Полные снимки номенклатуры и последующие события мастер-данных PDM для ERP |
-| ERP → EOR | `erp_to_eor_events` | Регистрация локального `ERPObjectId` как источника уже зарегистрированной сущности |
+| ERP → EOR | `erp_to_eor_events` | Регистрация локального `ERPSourceObjectId` как источника уже зарегистрированной сущности |
 | EOR → ERP | `eor_to_erp_events` | Подтверждение регистрации связи `ERPObjectId` ↔ `EntityId` |
 
 **EOR не становится транспортным посредником для полного снимка PDM → ERP.** Регистрация корпоративной идентичности выполняется через PDM → EOR и EOR → PDM. После создания локального объекта ERP самостоятельно регистрирует свой ERPObjectId в EOR; EOR подтверждает связь отдельным событием. Полный снимок при этом передаётся напрямую PDM → ERP.
@@ -114,13 +114,15 @@
 
 Полный снимок передаётся напрямую из PDM в ERP; EOR не получает и не пересылает его.
 
-16. ERP получает сообщение PDM через свой Inbox.
-17. ERP проверяет наличие EntityId в конверте, соответствие SourceSystemInstance, EntityType, SourceObjectId, EntityVersion, SchemaVersion и PayloadHash. Связь ERPObjectId с EntityId проверяет и регистрирует EOR на следующем этапе.
-18. ERP проверяет повторность сообщения и наличие уже принятой версии.
-19. ERP сохраняет бизнес-данные и результат Inbox атомарно в одной транзакции.
-20. После фиксации ERP создаёт собственное исходящее сообщение для регистрации ERPObjectId в EOR. Отдельная прямая квитанция ERP → PDM в утверждённую топологию не входит; PDM получает уведомление о зарегистрированной связи от EOR через eor_to_pdm_events.
+16. ERP получает `ItemSnapshotPublished` из `pdm_to_erp_events`.
+17. ERP проверяет Envelope, `EntityId`, источник, `EntityType`, `SourceObjectId`, `EntityVersion`, `SchemaVersion` и структуру Payload.
+18. ERP проверяет повторность MessageId и состояние ранее применённой версии. Повтор того же сообщения не должен повторять бизнес-эффект.
+19. В одной транзакции ERP применяет снимок, записывает Inbox, локальное соответствие и состояние версии, а также создаёт Outbox-запрос регистрации ERP в EOR.
+20. После commit ERP подтверждает входящее сообщение RabbitMQ.
 
-После успешной фиксации полного снимка ERP создаёт в своём Outbox запрос ERPSourceObjectRegistrationRequested с EntityId, ERPObjectId, EntityType, экземпляром ERP и ссылкой на исходное сообщение PDM. EOR принимает запрос через Inbox, проверяет уникальность локальной идентичности и связывает ERPObjectId с уже существующим EntityId. EOR не создаёт новую сущность и не меняет владельца версии PDM. После атомарной фиксации связи EOR создаёт подтверждение для ERP в eor_to_erp_events и уведомление PDM в eor_to_pdm_events. При конфликте автоматическая перепривязка запрещена; обработка приостанавливается.
+Затем ERP публикует `ERPSourceObjectRegistrationRequested` в `erp_to_eor_events`. В запросе передаются существующий `EntityId` и локальный `ERPSourceObjectId`. EOR проверяет корпоративную сущность, активный экземпляр ERP и уникальность локальной идентичности, после чего через `LinkSourceObject` регистрирует ERP-объект для существующего EntityId.
+
+EOR атомарно фиксирует связь и Inbox и создаёт `ERPSourceObjectRegistrationConfirmed` для ERP. Подтверждение публикуется в `eor_to_erp_events`; ERP сверяет его с исходной Outbox-записью и фиксирует подтверждённое соответствие. Отдельное уведомление `ERPSourceObjectLinked` в PDM текущим кодом не реализовано.
 
 Успешный приём ERP не меняет владельца версии: версия остаётся назначенной PDM.
 
@@ -134,29 +136,27 @@ sequenceDiagram
     participant RMQ as RabbitMQ
     participant ERP as 1С ERP
 
-    PDM->>PDM: Создать SourceObjectId и EntityVersion
-    PDM->>RMQ: Запрос регистрации из Outbox
-    RMQ->>EOR: Доставка запроса
-    EOR->>EOR: Проверить Inbox и идентичность
-    EOR->>EOR: Создать EntityId и связь с SourceObject
-    EOR->>RMQ: EntityRegistrationConfirmed из Outbox
-    RMQ->>PDM: Доставка подтверждения
-    PDM->>PDM: Сохранить EntityId через Inbox
-    PDM->>RMQ: Полный снимок из Outbox
-    RMQ->>ERP: Доставка полного снимка
-    ERP->>ERP: Проверить конверт, EntityId и версию
-    ERP->>ERP: Атомарно сохранить данные и Inbox
-    ERP->>RMQ: ERPObjectId registration из Outbox
-    RMQ->>EOR: ERPObjectId
-    EOR->>EOR: Связать ERPObjectId с EntityId
-    EOR->>RMQ: Подтверждение регистрации
-    RMQ->>ERP: Link confirmed
-    RMQ->>PDM: ERP object linked
+    PDM->>PDM: Запись номенклатуры + Outbox RegisterEntityRequested
+    PDM->>RMQ: pdm_to_eor_events
+    RMQ->>EOR: RegisterEntityRequested
+    EOR->>EOR: RegisterEntity + Inbox + Outbox confirmation
+    EOR->>RMQ: EntityRegistrationConfirmed
+    RMQ->>PDM: eor_to_pdm_events
+    PDM->>PDM: Inbox + EntityId mapping + snapshot Outbox
+    PDM->>RMQ: pdm_to_erp_events / ItemSnapshotPublished
+    RMQ->>ERP: ItemSnapshotPublished
+    ERP->>ERP: Apply snapshot + Inbox + ERP registration Outbox
+    ERP->>RMQ: erp_to_eor_events / ERPSourceObjectRegistrationRequested
+    RMQ->>EOR: ERPSourceObjectRegistrationRequested
+    EOR->>EOR: LinkSourceObject + Inbox + confirmation Outbox
+    EOR->>RMQ: ERPSourceObjectRegistrationConfirmed
+    RMQ->>ERP: eor_to_erp_events
+    ERP->>ERP: Verify request correlation + confirm mapping
 ```
 
 Диаграмма описывает логическую последовательность пяти утверждённых направлений. Точные routing keys, параметры exchange и методы компоненты фиксируются после сверки фактической конфигурации RabbitMQ и API PinkRabbitMQ.
 
-## 5.1. Типы сообщений и единый конверт
+## 5.1. Фактические типы сообщений и единый конверт
 
 Для согласованного сценария используются следующие типы событий:
 
@@ -167,8 +167,7 @@ sequenceDiagram
 | PDM → ERP | `ItemSnapshotPublished` | Передача полного снимка после подтверждения EOR |
 | ERP → EOR | `ERPSourceObjectRegistrationRequested` | Регистрация ERPObjectId для уже существующего EntityId |
 | EOR → ERP | `ERPSourceObjectRegistrationConfirmed` | Подтверждение регистрации ERPObjectId |
-| EOR → PDM | `ERPSourceObjectLinked` | Уведомление PDM о том, что EOR зарегистрировал ERPObjectId |
-
+| 
 Общий конверт версионируется и содержит поля:
 
 - `MessageId` — UUID сообщения; неизменен при повторной доставке;
