@@ -209,9 +209,9 @@ XML-метаданные GitHub содержат следующие значен
 
 | Репозиторий | Версия из Configuration.xml | HEAD main |
 |---|---:|---|
-| `1C_PDM_Enhanced` | 1.01.000 | `4dedba16e886` |
-| `1C_EOR` | 1.01.000 | `635ed5838520` |
-| `1C_ERP_Enhanced` | 1.01.000 | `c05fcac4f6e0` |
+| `1C_PDM_Enhanced` | 1.01.000 | `ac9e8f7f3740` |
+| `1C_EOR` | 1.01.000 | `fdc3f7f5af9f` |
+| `1C_ERP_Enhanced` | 1.01.000 | `e3d422097bd4` |
 
 ## 10. Оставшиеся этапы
 
